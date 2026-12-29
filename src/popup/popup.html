@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Leetify for Codeforces</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="popup">
+    <div class="header">
+      <div class="brand">
+        <img src="../../icons/icon48.png" alt="" />
+        <div>
+          <h1>Leetify</h1>
+          <span>LeetCode UI for Codeforces</span>
+        </div>
+      </div>
+      <label class="switch" title="Enable Leetify UI on Codeforces problems">
+        <input type="checkbox" id="enabled-toggle" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="section">
+      <div class="row">
+        <span>Theme</span>
+        <select id="theme-select">
+          <option value="dark">Dark (LeetCode)</option>
+          <option value="light">Light</option>
+        </select>
+      </div>
+      <div class="row">
+        <span>Default Language</span>
+        <select id="lang-select"></select>
+      </div>
+      <div class="row">
+        <span>Execution Runner</span>
+        <select id="runner-select">
+          <option value="auto">Auto (Smart Fallback)</option>
+          <option value="local">Local Runner</option>
+          <option value="cf_customtest">CF Custom Test</option>
+          <option value="judge0">Judge0 CE</option>
+          <option value="wandbox">Wandbox</option>
+          <option value="godbolt">Compiler Explorer</option>
+          <option value="browser_js">Browser JS Sandbox</option>
+        </select>
+      </div>
+      <div class="row">
+        <span>Auto-Split Multi-Tests</span>
+        <input type="checkbox" id="autosplit-toggle" />
+      </div>
+    </div>
+
+    <div class="status-card" id="local-status">
+      <span class="dot" id="local-dot"></span>
+      <span id="local-text">Checking local runner...</span>
+    </div>
+
+    <div class="actions">
+      <a class="btn primary" href="https://codeforces.com/problemset" target="_blank" rel="noopener">Open Codeforces Problemset ↗</a>
+    </div>
+  </div>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

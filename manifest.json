@@ -1,0 +1,78 @@
+{
+  "manifest_version": 3,
+  "name": "Leetify — LeetCode UI for Codeforces",
+  "version": "1.0.0",
+  "description": "Transforms Codeforces problem pages into a LeetCode-style split UI, splits multi-test-case samples into individual Input/Output cases, and runs & submits solutions directly.",
+  "permissions": [
+    "storage",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "https://codeforces.com/*",
+    "https://*.codeforces.com/*",
+    "https://ce.judge0.com/*",
+    "https://wandbox.org/*",
+    "https://godbolt.org/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "src/popup/popup.html",
+    "default_title": "Leetify for Codeforces",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background/service_worker.js",
+    "type": "module"
+  },
+  "sandbox": {
+    "pages": [
+      "src/sandbox/sandbox.html"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://codeforces.com/problemset/problem/*",
+        "https://codeforces.com/contest/*/problem/*",
+        "https://codeforces.com/gym/*/problem/*",
+        "https://codeforces.com/problemset/gymProblem/*",
+        "https://codeforces.com/edu/course/*/lesson/*/practice/contest/*/problem/*",
+        "https://*.codeforces.com/problemset/problem/*",
+        "https://*.codeforces.com/contest/*/problem/*",
+        "https://*.codeforces.com/gym/*/problem/*",
+        "https://*.codeforces.com/problemset/gymProblem/*"
+      ],
+      "css": [
+        "src/content/styles.css"
+      ],
+      "js": [
+        "src/content/loader.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/content/*.js",
+        "src/shared/*.js",
+        "src/ui/*.js",
+        "icons/*.png"
+      ],
+      "matches": [
+        "https://codeforces.com/*",
+        "https://*.codeforces.com/*"
+      ]
+    }
+  ]
+}
