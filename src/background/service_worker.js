@@ -466,6 +466,86 @@ async function handleRunCases(msg) {
   throw new Error(`All code runners failed (${errors.join(' | ')})`);
 }
 
+const PROBLEMSET_CACHE_TTL_MS = 30 * 60 * 1000;
+const USER_STATUS_CACHE_TTL_MS = 2 * 60 * 1000;
+let problemsetMemCache = { at: 0, result: null };
+let userStatusMemCache = { handle: '', at: 0, statusByKey: {} };
+
+async function fetchProblemsetProblemsCached(forceRefresh = false) {
+  if (!forceRefresh && problemsetMemCache.result && Date.now() - problemsetMemCache.at < PROBLEMSET_CACHE_TTL_MS) {
+    return { result: problemsetMemCache.result, fetchedAt: problemsetMemCache.at };
+  }
+
+  if (!forceRefresh && typeof chrome !== 'undefined' && chrome.storage?.local) {
+    try {
+      const stored = await chrome.storage.local.get(['cfProblemsetCache']);
+      const cached = stored.cfProblemsetCache;
+      if (cached && cached.result && Date.now() - cached.at < PROBLEMSET_CACHE_TTL_MS) {
+        problemsetMemCache = { at: cached.at, result: cached.result };
+        return { result: cached.result, fetchedAt: cached.at };
+      }
+    } catch {
+      // ignore storage read errors
+    }
+  }
+
+  const res = await fetchJsonWithTimeout('https://codeforces.com/api/problemset.problems', {}, 20000);
+  if (!res.ok || !res.json || res.json.status !== 'OK') {
+    throw new Error(res.json?.comment || `Codeforces problemset API HTTP ${res.status}`);
+  }
+
+  const now = Date.now();
+  problemsetMemCache = { at: now, result: res.json.result };
+  if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+    try {
+      await chrome.storage.local.set({ cfProblemsetCache: { at: now, result: res.json.result } });
+    } catch {
+      // ignore storage quota errors; in-memory cache still works
+    }
+  }
+  return { result: res.json.result, fetchedAt: now };
+}
+
+async function fetchUserProblemStatusMap(handle, forceRefresh = false) {
+  if (!handle) return {};
+  if (
+    !forceRefresh &&
+    userStatusMemCache.handle === handle &&
+    Date.now() - userStatusMemCache.at < USER_STATUS_CACHE_TTL_MS
+  ) {
+    return userStatusMemCache.statusByKey;
+  }
+
+  const url = `https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}&from=1&count=5000`;
+  const res = await fetchJsonWithTimeout(url, {}, 18000);
+  if (!res.ok || !res.json || res.json.status !== 'OK') {
+    throw new Error(res.json?.comment || `Codeforces user.status HTTP ${res.status}`);
+  }
+
+  const statusByKey = {};
+  for (const sub of res.json.result || []) {
+    const p = sub.problem;
+    if (!p?.contestId || !p?.index) continue;
+    const key = `${p.contestId}${String(p.index).toUpperCase()}`;
+    if (sub.verdict === 'OK') {
+      statusByKey[key] = 'solved';
+    } else if (statusByKey[key] !== 'solved') {
+      statusByKey[key] = 'attempted';
+    }
+  }
+
+  userStatusMemCache = { handle, at: Date.now(), statusByKey };
+  return statusByKey;
+}
+
+async function fetchProblemsetData({ handle, forceRefresh = false }) {
+  const [{ result: apiResult, fetchedAt }, statusByKey] = await Promise.all([
+    fetchProblemsetProblemsCached(forceRefresh),
+    handle ? fetchUserProblemStatusMap(handle, forceRefresh).catch(() => ({})) : Promise.resolve({})
+  ]);
+  return { apiResult, statusByKey, fetchedAt };
+}
+
 async function fetchUserSubmissions({ handle, contestId, problemIndex }) {
   if (!handle) return [];
   const url = `https://codeforces.com/api/user.status?handle=${encodeURIComponent(handle)}&from=1&count=150`;
@@ -499,6 +579,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
       case 'FETCH_SUBMISSIONS': {
         const submissions = await fetchUserSubmissions(msg);
         sendResponse({ ok: true, submissions });
+        break;
+      }
+      case 'FETCH_PROBLEMSET_DATA': {
+        const data = await fetchProblemsetData(msg);
+        sendResponse({ ok: true, ...data });
         break;
       }
       default:

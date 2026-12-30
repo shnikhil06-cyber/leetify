@@ -5,6 +5,7 @@
 
 import { escapeHtml } from './syntax.js';
 import { repairMathLayout } from './workspace.js';
+import { mountLeetCodeProblemsetView } from './problemset_view.js';
 
 function getDifficultyBucket(rating) {
   if (!rating) return { bucket: 'unrated', label: 'Unrated', cls: '' };
@@ -272,10 +273,16 @@ export function enhanceSiteMath(doc = document) {
   }
 }
 
-export function runPageEnhancers(pageInfo, settings, doc = document) {
+export function runPageEnhancers(pageInfo, settings, doc = document, helpers = {}) {
   enhanceSiteMath(doc);
-  if (pageInfo.type === 'problemset') {
-    enhanceProblemsetPage(doc, settings);
+  if (pageInfo.type === 'problemset' && doc.querySelector('table.problems')) {
+    mountLeetCodeProblemsetView({
+      doc,
+      origin: helpers.origin || doc.location?.origin || 'https://codeforces.com',
+      handle: helpers.handle || null,
+      settings,
+      onFetchProblemsetData: helpers.onFetchProblemsetData || null
+    });
   } else if (pageInfo.type === 'contests') {
     enhanceContestsPage(doc);
   } else if (pageInfo.type === 'contest_dashboard') {

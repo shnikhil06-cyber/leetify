@@ -28,6 +28,17 @@ test('classifyCodeforcesPage skips auth, API, and Cloudflare challenge routes', 
   assert.equal(classifyCodeforcesPage('https://codeforces.com/cdn-cgi/l/chk_captcha').type, 'skip');
 });
 
+test('classifyCodeforcesPage does not skip /problemset when #pageContent is present even with turnstile', () => {
+  const mockDoc = {
+    querySelector(sel) {
+      if (sel === '#pageContent') return {};
+      if (sel === '#challenge-form') return null;
+      return null;
+    }
+  };
+  assert.equal(classifyCodeforcesPage('https://codeforces.com/problemset', mockDoc).type, 'problemset');
+});
+
 test('resolveQuickSearchDestination jumps to problem, contest, handle, or search', () => {
   assert.equal(
     resolveQuickSearchDestination('2044B'),

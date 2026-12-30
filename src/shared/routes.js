@@ -34,10 +34,10 @@ export function classifyCodeforcesPage(urlString, doc = null) {
   }
 
   if (doc) {
-    if (
-      doc.querySelector('#challenge-form, .cf-turnstile, iframe[src*="challenges.cloudflare.com"]') ||
-      !doc.querySelector('#body, #pageContent')
-    ) {
+    // Only skip if this is a full-page Cloudflare challenge (no #pageContent rendered)
+    const hasPageContent = Boolean(doc.querySelector('#pageContent'));
+    const isFullChallenge = Boolean(doc.querySelector('#challenge-form'));
+    if (isFullChallenge || (!hasPageContent && !doc.querySelector('#body'))) {
       return { type: 'skip', navId: null };
     }
   }

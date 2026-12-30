@@ -258,7 +258,18 @@ async function bootSiteUi(pageInfo) {
       applySiteTheme(settings.theme || 'dark');
       if (!enhancedOnce) {
         enhancedOnce = true;
-        runPageEnhancers(pageInfo, settings, document);
+        runPageEnhancers(pageInfo, settings, document, {
+          origin,
+          handle,
+          onFetchProblemsetData: async ({ handle: userHandle, forceRefresh }) => {
+            const res = await sendBgMessage({
+              type: 'FETCH_PROBLEMSET_DATA',
+              handle: userHandle,
+              forceRefresh
+            });
+            return { apiResult: res.apiResult, statusByKey: res.statusByKey || {} };
+          }
+        });
       }
       const pill = document.getElementById('leetify-restore-pill');
       if (pill) pill.style.display = 'none';
