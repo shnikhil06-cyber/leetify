@@ -1,10 +1,15 @@
 /**
  * Main Content Script Entrypoint (ESM loaded via loader.js).
+ * Boots either the full Split Problem Workspace on problem pages or
+ * the LeetCode Site-Wide UI across all other Codeforces pages.
  */
 
-import { extractContestTimer, parseCodeforcesProblem, parseProblemUrl } from './parser.js';
+import { extractContestTimer, extractUserHandle, parseCodeforcesProblem } from './parser.js';
 import { getProblemState, getSettings, saveProblemState, saveSettings } from '../shared/storage.js';
+import { classifyCodeforcesPage } from '../shared/routes.js';
 import { createLeetifyWorkspace } from '../ui/workspace.js';
+import { mountSiteNavbar } from '../ui/site_navbar.js';
+import { enhanceStatusPage, runPageEnhancers } from '../ui/site_enhancer.js';
 import { runViaCodeforcesCustomTest, submitSolutionToCodeforces } from './submitter.js';
 
 function sendBgMessage(payload) {
@@ -69,14 +74,9 @@ function waitForMathJaxIfPresent(stmtEl) {
   });
 }
 
-export async function bootLeetify() {
-  const urlInfo = parseProblemUrl(window.location.href);
-  if (!urlInfo) return;
-
+async function bootProblemWorkspace(urlInfo) {
   const stmtEl = document.querySelector('.problem-statement');
-  if (!stmtEl) return;
-
-  if (document.getElementById('leetify-root')) return;
+  if (!stmtEl || document.getElementById('leetify-root')) return;
 
   await waitForMathJaxIfPresent(stmtEl);
 
@@ -154,7 +154,6 @@ export async function bootLeetify() {
         });
         return res.summary;
       } catch (err) {
-        // In auto mode, if all external runners failed and the user is logged into CF, try CF Custom Test
         if (curSettings.runnerMode === 'auto' && problem.handle) {
           return runViaCodeforcesCustomTest({
             code,
@@ -188,7 +187,6 @@ export async function bootLeetify() {
 
   applyMode(settings.enabled !== false);
 
-  // Sync if MathJax finishes updating the original .problem-statement asynchronously
   let refreshTimer = null;
   const observer = new MutationObserver(() => {
     clearTimeout(refreshTimer);
@@ -206,12 +204,10 @@ export async function bootLeetify() {
   observer.observe(stmtEl, { childList: true, subtree: true });
   setTimeout(() => observer.disconnect(), 15000);
 
-  // Keep contest remaining countdown synced live from Codeforces' sidebar timer
   setInterval(() => {
     workspace.updateContestTimer(extractContestTimer(document));
   }, 1000);
 
-  // Listen for popup toggles / theme updates
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'local' && changes.settings?.newValue) {
       const next = changes.settings.newValue;
@@ -220,4 +216,100 @@ export async function bootLeetify() {
       applyMode(settings.enabled !== false);
     }
   });
+}
+
+async function bootSiteUi(pageInfo) {
+  if (document.getElementById('leetify-site-navbar')) return;
+
+  let settings = await getSettings();
+  const handle = extractUserHandle(document);
+  const origin = window.location.origin;
+  let enhancedOnce = false;
+
+  const navbar = mountSiteNavbar({
+    origin,
+    activeNavId: pageInfo.navId,
+    handle,
+    theme: settings.theme || 'dark',
+    contestTimer: extractContestTimer(document),
+    onToggleTheme: async () => {
+      const nextTheme = settings.theme === 'light' ? 'dark' : 'light';
+      settings = await saveSettings({ theme: nextTheme });
+      applySiteTheme(nextTheme);
+    },
+    onSwitchToClassic: async () => {
+      settings = await saveSettings({ enabled: false });
+      applySiteMode(false);
+    }
+  });
+
+  function applySiteTheme(theme) {
+    if (theme === 'light') {
+      document.body.setAttribute('data-leetify-theme', 'light');
+    } else {
+      document.body.removeAttribute('data-leetify-theme');
+    }
+    navbar.setTheme(theme);
+  }
+
+  function applySiteMode(enabled) {
+    if (enabled) {
+      document.body.classList.add('leetify-site-active');
+      applySiteTheme(settings.theme || 'dark');
+      if (!enhancedOnce) {
+        enhancedOnce = true;
+        runPageEnhancers(pageInfo, settings, document);
+      }
+      const pill = document.getElementById('leetify-restore-pill');
+      if (pill) pill.style.display = 'none';
+    } else {
+      document.body.classList.remove('leetify-site-active', 'leetify-hide-tags');
+      const pill = ensureRestorePill(async () => {
+        settings = await saveSettings({ enabled: true });
+        applySiteMode(true);
+      });
+      pill.style.display = 'inline-flex';
+    }
+  }
+
+  applySiteMode(settings.enabled !== false);
+
+  setInterval(() => {
+    navbar.updateContestTimer(extractContestTimer(document));
+  }, 1000);
+
+  // Re-style live status updates and async MathJax blocks on non-problem pages
+  const pageContent = document.getElementById('pageContent');
+  if (pageContent) {
+    let timer = null;
+    const obs = new MutationObserver(() => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        if (settings.enabled !== false) {
+          if (pageInfo.type === 'status') enhanceStatusPage(document);
+        }
+      }, 150);
+    });
+    obs.observe(pageContent, { childList: true, subtree: true });
+  }
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.settings?.newValue) {
+      const next = changes.settings.newValue;
+      settings = { ...settings, ...next };
+      applySiteMode(settings.enabled !== false);
+    }
+  });
+}
+
+export async function bootLeetify() {
+  const pageInfo = classifyCodeforcesPage(window.location.href, document);
+  if (pageInfo.type === 'skip') return;
+
+  if (pageInfo.type === 'problem' && pageInfo.problemInfo) {
+    await bootProblemWorkspace(pageInfo.problemInfo);
+    return;
+  }
+
+  await bootSiteUi(pageInfo);
 }

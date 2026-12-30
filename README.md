@@ -1,10 +1,13 @@
 # Leetify — LeetCode UI for Codeforces
 
-A Chrome Extension (Manifest V3) that converts Codeforces problem pages into a LeetCode-style split workspace, automatically splits bundled multi-test-case examples (`t = 7`, etc.) into separate per-case **Input** & **Output** cards, and runs or submits your code directly.
+A Chrome Extension (Manifest V3) that transforms the entire Codeforces website into a LeetCode-style dark/light UI, converts problem pages into a split workspace, automatically splits bundled multi-test-case examples (`t = 7`, etc.) into separate per-case **Input** & **Output** cards, and runs or submits your code directly.
 
 ## Features
 
-- **LeetCode-Style Split Workspace**
+- **Site-Wide LeetCode Theme & Navigation**
+  - Unified LeetCode top navigation bar across Codeforces (`Explore`, `Problems`, `Contests`, `Submissions`, `Discuss`, `Rating`, `Gym`, `Edu`) with quick problem jump (`2044B`, `@handle`, or search), Dark & Light theme toggle, and 1-click **Classic CF** fallback.
+  - Enhanced LeetCode-style **Problemset** filters (Easy / Medium / Hard, Solved / Todo, spoiler-free tag toggle), **Contests** cards, **Contest Dashboard** with live countdown timer, and **Submissions** verdict pills.
+- **LeetCode-Style Split Problem Workspace**
   - Resizable **Description / Submissions / Links** pane on the left + **Code Editor** and **Testcase / Test Result** console on the right.
   - **Dark & Light themes**, rating difficulty pills (`Easy` / `Medium` / `Hard`), live contest countdown timer in the top bar, spoiler-protected Topics tags, MathJax rendering preserved, and instant 1-click toggle back to **Classic CF** UI.
 - **Smart Multi-Test-Case Splitter**

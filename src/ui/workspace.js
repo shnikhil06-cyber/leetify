@@ -65,9 +65,10 @@ function measureVisibleMathBounds(el) {
 export function repairMathLayout(container) {
   if (!container) return;
   const inlineMath = container.querySelectorAll(
-    '.lf-statement-content .MathJax:not(.MathJax_Display .MathJax), .lf-statement-content .mjx-chtml:not(.MJXc-display .mjx-chtml), .lf-statement-content mjx-container:not([display="true"])'
+    '.MathJax:not(.MathJax_Display .MathJax), .mjx-chtml:not(.MJXc-display .mjx-chtml), mjx-container:not([display="true"])'
   );
   for (const el of inlineMath) {
+    if (el.closest('.MJX_Assistive_MathML, mjx-assistive-mml')) continue;
     el.style.display = '';
     el.style.minWidth = '';
     el.style.marginRight = '';
@@ -94,7 +95,7 @@ export function repairMathLayout(container) {
   }
 
   const displayMath = container.querySelectorAll(
-    '.lf-statement-content .MathJax_Display, .lf-statement-content .MJXc-display, .lf-statement-content mjx-container[display="true"]'
+    '.MathJax_Display, .MJXc-display, mjx-container[display="true"]'
   );
   for (const el of displayMath) {
     el.style.minHeight = '';

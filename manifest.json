@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Leetify — LeetCode UI for Codeforces",
-  "version": "1.0.0",
-  "description": "Transforms Codeforces problem pages into a LeetCode-style split UI, splits multi-test-case samples into individual Input/Output cases, and runs & submits solutions directly.",
+  "version": "1.1.0",
+  "description": "Transforms the entire Codeforces website into a LeetCode-style UI, splits multi-test-case samples into individual Input/Output cases, and runs & submits solutions directly.",
   "permissions": [
     "storage",
     "offscreen"
@@ -42,18 +42,20 @@
   "content_scripts": [
     {
       "matches": [
-        "https://codeforces.com/problemset/problem/*",
-        "https://codeforces.com/contest/*/problem/*",
-        "https://codeforces.com/gym/*/problem/*",
-        "https://codeforces.com/problemset/gymProblem/*",
-        "https://codeforces.com/edu/course/*/lesson/*/practice/contest/*/problem/*",
-        "https://*.codeforces.com/problemset/problem/*",
-        "https://*.codeforces.com/contest/*/problem/*",
-        "https://*.codeforces.com/gym/*/problem/*",
-        "https://*.codeforces.com/problemset/gymProblem/*"
+        "https://codeforces.com/*",
+        "https://*.codeforces.com/*"
+      ],
+      "exclude_matches": [
+        "https://codeforces.com/api/*",
+        "https://codeforces.com/data/*",
+        "https://codeforces.com/cdn-cgi/*",
+        "https://*.codeforces.com/api/*",
+        "https://*.codeforces.com/data/*",
+        "https://*.codeforces.com/cdn-cgi/*"
       ],
       "css": [
-        "src/content/styles.css"
+        "src/content/styles.css",
+        "src/content/site_styles.css"
       ],
       "js": [
         "src/content/loader.js"

@@ -1,0 +1,874 @@
+/* ==========================================================================
+   Leetify — Site-Wide LeetCode Theme & UI for Codeforces
+   Scoped strictly to body.leetify-site-active and #leetify-site-navbar
+   ========================================================================== */
+
+body.leetify-site-active {
+  --lfs-bg-canvas: #0f0f0f;
+  --lfs-bg-surface: #1a1a1a;
+  --lfs-bg-elevated: #242426;
+  --lfs-bg-hover: #2d2d30;
+  --lfs-bg-input: #262629;
+  --lfs-border: #323236;
+  --lfs-border-strong: #45454a;
+  --lfs-text-primary: #eff1f6;
+  --lfs-text-secondary: #a1a1aa;
+  --lfs-text-muted: #71717a;
+  --lfs-link: #60a5fa;
+  --lfs-accent: #ffa116;
+  --lfs-green: #2cbb5d;
+  --lfs-green-bg: rgba(44, 187, 93, 0.16);
+  --lfs-red: #ef4743;
+  --lfs-red-bg: rgba(239, 71, 67, 0.16);
+  --lfs-amber: #ffc01e;
+  --lfs-amber-bg: rgba(255, 192, 30, 0.15);
+
+  background: var(--lfs-bg-canvas) !important;
+  color: var(--lfs-text-primary) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 100vh !important;
+}
+
+body.leetify-site-active[data-leetify-theme="light"] {
+  --lfs-bg-canvas: #f4f5f7;
+  --lfs-bg-surface: #ffffff;
+  --lfs-bg-elevated: #f8f9fa;
+  --lfs-bg-hover: #eef0f3;
+  --lfs-bg-input: #ffffff;
+  --lfs-border: #e4e4e7;
+  --lfs-border-strong: #d4d4d8;
+  --lfs-text-primary: #18181b;
+  --lfs-text-secondary: #52525b;
+  --lfs-text-muted: #71717a;
+  --lfs-link: #2563eb;
+  --lfs-accent: #f59e0b;
+  --lfs-green: #16a34a;
+  --lfs-green-bg: rgba(22, 163, 74, 0.12);
+  --lfs-red: #dc2626;
+  --lfs-red-bg: rgba(220, 38, 38, 0.12);
+  --lfs-amber: #d97706;
+  --lfs-amber-bg: rgba(217, 119, 6, 0.12);
+}
+
+/* Hide Codeforces native header/menu when site UI is active */
+body.leetify-site-active #header,
+body.leetify-site-active .menu-box,
+body.leetify-site-active .roundbox .lt,
+body.leetify-site-active .roundbox .rt,
+body.leetify-site-active .roundbox .lb,
+body.leetify-site-active .roundbox .rb,
+body.leetify-site-active .datatable .lt,
+body.leetify-site-active .datatable .rt,
+body.leetify-site-active .datatable .lb,
+body.leetify-site-active .datatable .rb,
+body.leetify-site-active .datatable .ilt,
+body.leetify-site-active .datatable .irt,
+body.leetify-site-active .datatable .ilb,
+body.leetify-site-active .datatable .irb {
+  display: none !important;
+}
+
+/* ---------------- LeetCode Top Navigation Bar ---------------- */
+#leetify-site-navbar {
+  --lfn-bg: #1a1a1a;
+  --lfn-surface: #282828;
+  --lfn-border: #323236;
+  --lfn-text: #eff1f6;
+  --lfn-muted: #a1a1aa;
+  --lfn-accent: #ffa116;
+
+  position: sticky;
+  top: 0;
+  z-index: 99990;
+  height: 52px;
+  background: var(--lfn-bg);
+  border-bottom: 1px solid var(--lfn-border);
+  color: var(--lfn-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+
+#leetify-site-navbar[data-theme="light"] {
+  --lfn-bg: #ffffff;
+  --lfn-surface: #f4f4f5;
+  --lfn-border: #e4e4e7;
+  --lfn-text: #18181b;
+  --lfn-muted: #52525b;
+  --lfn-accent: #f59e0b;
+}
+
+.lf-site-nav-inner {
+  max-width: 1320px;
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.lf-site-nav-left,
+.lf-site-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lf-site-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--lfn-text) !important;
+  text-decoration: none !important;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+.lf-site-brand img {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+}
+
+.lf-site-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.lf-site-nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.lf-site-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 11px;
+  color: var(--lfn-muted) !important;
+  text-decoration: none !important;
+  font-size: 13.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: color 0.12s ease;
+}
+
+.lf-site-nav-link:hover {
+  color: var(--lfn-text) !important;
+}
+
+.lf-site-nav-link.active {
+  color: var(--lfn-text) !important;
+  font-weight: 600;
+}
+
+.lf-site-nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--lfn-accent);
+}
+
+.lf-site-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--lfn-surface);
+  border: 1px solid var(--lfn-border);
+  color: var(--lfn-muted);
+}
+
+.lf-site-search input {
+  width: 170px;
+  border: none !important;
+  background: transparent !important;
+  color: var(--lfn-text) !important;
+  outline: none !important;
+  font-size: 12.5px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.lf-site-search input::placeholder {
+  color: var(--lfn-muted);
+}
+
+.lf-site-user-btn,
+.lf-site-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 7px;
+  border: 1px solid var(--lfn-border);
+  background: var(--lfn-surface);
+  color: var(--lfn-text) !important;
+  text-decoration: none !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.lf-site-user-btn:hover,
+.lf-site-btn:hover {
+  filter: brightness(1.08);
+}
+
+#leetify-site-navbar .lf-contest-timer-pill {
+  background: rgba(255, 161, 22, 0.14);
+  border-color: rgba(255, 161, 22, 0.38);
+  color: var(--lfn-accent);
+}
+
+#leetify-site-navbar .lf-contest-timer-pill.phase-only {
+  background: var(--lfn-surface);
+  border-color: var(--lfn-border);
+  color: var(--lfn-muted);
+}
+
+/* ---------------- Main Container & Sidebar ---------------- */
+body.leetify-site-active #body {
+  max-width: 1320px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  margin: 0 auto !important;
+  padding: 18px 20px 42px !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+}
+
+body.leetify-site-active #pageContent {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  margin-right: 320px !important;
+  min-height: 500px;
+}
+
+body.leetify-site-active #pageContent.content-with-sidebar {
+  margin-right: 320px !important;
+}
+
+body.leetify-site-active #body > div[style*="position: relative"] > #pageContent:only-child,
+body.leetify-site-active #pageContent:not(.content-with-sidebar) {
+  margin-right: 0 !important;
+}
+
+body.leetify-site-active #sidebar {
+  float: right !important;
+  width: 296px !important;
+  margin: 0 !important;
+}
+
+@media (max-width: 1060px) {
+  body.leetify-site-active #pageContent,
+  body.leetify-site-active #pageContent.content-with-sidebar {
+    margin-right: 0 !important;
+  }
+  body.leetify-site-active #sidebar {
+    float: none !important;
+    width: 100% !important;
+    margin-top: 20px !important;
+  }
+}
+
+/* ---------------- Cards & Roundboxes ---------------- */
+body.leetify-site-active .roundbox,
+body.leetify-site-active .sidebox,
+body.leetify-site-active .topic,
+body.leetify-site-active .userbox,
+body.leetify-site-active .datatable {
+  background: var(--lfs-bg-surface) !important;
+  border: 1px solid var(--lfs-border) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: var(--lfs-text-primary) !important;
+}
+
+body.leetify-site-active .roundbox,
+body.leetify-site-active .sidebox {
+  padding: 12px 14px !important;
+  margin-bottom: 14px !important;
+}
+
+body.leetify-site-active .roundbox .caption,
+body.leetify-site-active .sidebox .caption,
+body.leetify-site-active .titled {
+  color: var(--lfs-text-primary) !important;
+  border-bottom: 1px solid var(--lfs-border) !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 10px !important;
+  font-weight: 700 !important;
+  font-size: 13.5px !important;
+}
+
+body.leetify-site-active .roundbox .bottom-links {
+  border-top: 1px solid var(--lfs-border) !important;
+  background: transparent !important;
+  padding-top: 8px !important;
+  margin-top: 8px !important;
+}
+
+/* ---------------- Sub-navigation Tabs ---------------- */
+body.leetify-site-active .second-level-menu {
+  border-bottom: 1px solid var(--lfs-border) !important;
+  margin-bottom: 16px !important;
+  padding-bottom: 0 !important;
+  background: transparent !important;
+}
+
+body.leetify-site-active .second-level-menu-list {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+body.leetify-site-active .second-level-menu-list li {
+  background: transparent !important;
+  border: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  float: none !important;
+}
+
+body.leetify-site-active .second-level-menu-list li a {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 8px 12px !important;
+  border-radius: 7px 7px 0 0 !important;
+  color: var(--lfs-text-secondary) !important;
+  text-decoration: none !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  border-bottom: 2px solid transparent !important;
+  background: transparent !important;
+}
+
+body.leetify-site-active .second-level-menu-list li a:hover {
+  color: var(--lfs-text-primary) !important;
+  background: var(--lfs-bg-elevated) !important;
+}
+
+body.leetify-site-active .second-level-menu-list li.current a,
+body.leetify-site-active .second-level-menu-list li.active a {
+  color: var(--lfs-text-primary) !important;
+  border-bottom-color: var(--lfs-accent) !important;
+}
+
+/* ---------------- Links & Typography ---------------- */
+body.leetify-site-active a:not(.rated-user):not(.lf-site-nav-link):not(.lf-site-brand):not(.lf-site-user-btn) {
+  color: var(--lfs-link);
+}
+
+body.leetify-site-active a:hover {
+  text-decoration: underline;
+}
+
+body.leetify-site-active .topic {
+  padding: 16px 18px !important;
+  margin-bottom: 16px !important;
+}
+
+body.leetify-site-active .topic .title a {
+  color: var(--lfs-text-primary) !important;
+  font-size: 18px !important;
+  font-weight: 700 !important;
+  text-decoration: none !important;
+}
+
+body.leetify-site-active .topic .title a:hover {
+  color: var(--lfs-accent) !important;
+}
+
+body.leetify-site-active .topic .info,
+body.leetify-site-active .topic .meta {
+  color: var(--lfs-text-muted) !important;
+  font-size: 12.5px !important;
+}
+
+body.leetify-site-active .ttypography {
+  color: var(--lfs-text-primary) !important;
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+}
+
+body.leetify-site-active .ttypography .spoiler-content {
+  background: var(--lfs-bg-elevated) !important;
+  border: 1px solid var(--lfs-border) !important;
+  border-radius: 8px !important;
+  color: var(--lfs-text-primary) !important;
+}
+
+body.leetify-site-active .ttypography pre,
+body.leetify-site-active .ttypography code,
+body.leetify-site-active pre.prettyprint {
+  background: var(--lfs-bg-elevated) !important;
+  color: var(--lfs-text-primary) !important;
+  border: 1px solid var(--lfs-border) !important;
+  border-radius: 7px !important;
+  font-family: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace !important;
+}
+
+body.leetify-site-active .ttypography .MathJax,
+body.leetify-site-active .ttypography .MathJax_Display,
+body.leetify-site-active .ttypography mjx-container {
+  color: inherit !important;
+  line-height: normal !important;
+}
+
+body.leetify-site-active .ttypography .MathJax *,
+body.leetify-site-active .ttypography .MathJax_Display *,
+body.leetify-site-active .ttypography mjx-container * {
+  box-sizing: content-box !important;
+}
+
+/* ---------------- Tables & Datatables ---------------- */
+body.leetify-site-active .datatable {
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin-bottom: 16px !important;
+}
+
+body.leetify-site-active .datatable > div:first-child {
+  background: var(--lfs-bg-elevated) !important;
+  color: var(--lfs-text-primary) !important;
+  padding: 10px 14px !important;
+  font-weight: 700 !important;
+  border-bottom: 1px solid var(--lfs-border) !important;
+}
+
+body.leetify-site-active .datatable table,
+body.leetify-site-active table.rtable {
+  width: 100% !important;
+  border-collapse: collapse !important;
+  background: transparent !important;
+}
+
+body.leetify-site-active .datatable th,
+body.leetify-site-active table.rtable th {
+  background: var(--lfs-bg-elevated) !important;
+  color: var(--lfs-text-secondary) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--lfs-border) !important;
+  padding: 10px 12px !important;
+  font-size: 11.5px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.03em !important;
+}
+
+body.leetify-site-active .datatable td,
+body.leetify-site-active table.rtable td {
+  background: transparent !important;
+  color: var(--lfs-text-primary) !important;
+  border: none !important;
+  border-bottom: 1px solid var(--lfs-border) !important;
+  padding: 10px 12px !important;
+  vertical-align: middle !important;
+}
+
+body.leetify-site-active .datatable tr.dark td {
+  background: rgba(255, 255, 255, 0.025) !important;
+}
+
+body.leetify-site-active[data-leetify-theme="light"] .datatable tr.dark td {
+  background: rgba(0, 0, 0, 0.02) !important;
+}
+
+body.leetify-site-active .datatable tbody tr:hover td {
+  background: var(--lfs-bg-hover) !important;
+}
+
+body.leetify-site-active .datatable tr.accepted-problem td {
+  background: rgba(44, 187, 93, 0.05) !important;
+}
+
+body.leetify-site-active .datatable tr.rejected-problem td {
+  background: rgba(239, 71, 67, 0.05) !important;
+}
+
+/* ---------------- Verdicts & Rank Colors ---------------- */
+body.leetify-site-active .verdict-accepted {
+  color: var(--lfs-green) !important;
+  font-weight: 700 !important;
+}
+
+body.leetify-site-active .verdict-rejected {
+  color: var(--lfs-red) !important;
+  font-weight: 600 !important;
+}
+
+body.leetify-site-active .verdict-waiting {
+  color: var(--lfs-accent) !important;
+  font-weight: 600 !important;
+}
+
+body.leetify-site-active:not([data-leetify-theme="light"]) .user-black {
+  color: #e4e4e7 !important;
+}
+body.leetify-site-active:not([data-leetify-theme="light"]) .legendary-user-first-letter {
+  color: #ffffff !important;
+}
+body.leetify-site-active:not([data-leetify-theme="light"]) .user-blue {
+  color: #60a5fa !important;
+}
+body.leetify-site-active:not([data-leetify-theme="light"]) .user-violet {
+  color: #c084fc !important;
+}
+body.leetify-site-active:not([data-leetify-theme="light"]) .user-cyan {
+  color: #22d3ee !important;
+}
+body.leetify-site-active:not([data-leetify-theme="light"]) .user-green {
+  color: #4ade80 !important;
+}
+body.leetify-site-active:not([data-leetify-theme="light"]) .user-orange {
+  color: #fb923c !important;
+}
+body.leetify-site-active:not([data-leetify-theme="light"]) .user-red {
+  color: #f87171 !important;
+}
+
+/* ---------------- Tags, Forms, Buttons, Pagination ---------------- */
+body.leetify-site-active .tag-box,
+body.leetify-site-active .notice {
+  background: var(--lfs-bg-elevated) !important;
+  color: var(--lfs-text-secondary) !important;
+  border: 1px solid var(--lfs-border) !important;
+  border-radius: 999px !important;
+  padding: 2px 9px !important;
+  font-size: 11.5px !important;
+  display: inline-block !important;
+}
+
+body.leetify-site-active .notice {
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+}
+
+body.leetify-site-active input[type="text"]:not(#lf-site-search-input),
+body.leetify-site-active input[type="password"],
+body.leetify-site-active input[type="search"],
+body.leetify-site-active input[type="number"],
+body.leetify-site-active select,
+body.leetify-site-active textarea:not(.ace_text-input) {
+  background: var(--lfs-bg-input) !important;
+  color: var(--lfs-text-primary) !important;
+  border: 1px solid var(--lfs-border-strong) !important;
+  border-radius: 7px !important;
+  padding: 6px 10px !important;
+  font-size: 13px !important;
+  outline: none !important;
+}
+
+body.leetify-site-active input[type="submit"],
+body.leetify-site-active button:not(.lf-site-btn):not(.lf-filter-pill):not(.lf-mini-btn):not(#leetify-restore-pill) {
+  background: var(--lfs-bg-elevated) !important;
+  color: var(--lfs-text-primary) !important;
+  border: 1px solid var(--lfs-border-strong) !important;
+  border-radius: 7px !important;
+  padding: 6px 12px !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+}
+
+body.leetify-site-active input[type="submit"].submit {
+  background: var(--lfs-green) !important;
+  border-color: var(--lfs-green) !important;
+  color: #ffffff !important;
+}
+
+body.leetify-site-active .pagination ul {
+  display: flex !important;
+  gap: 6px !important;
+  list-style: none !important;
+  padding: 0 !important;
+}
+
+body.leetify-site-active .pagination span.page-index a,
+body.leetify-site-active .pagination span.active a {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  min-width: 30px !important;
+  height: 30px !important;
+  padding: 0 8px !important;
+  border-radius: 7px !important;
+  background: var(--lfs-bg-surface) !important;
+  border: 1px solid var(--lfs-border) !important;
+  color: var(--lfs-text-primary) !important;
+  text-decoration: none !important;
+}
+
+body.leetify-site-active .pagination span.active a {
+  background: var(--lfs-accent) !important;
+  border-color: var(--lfs-accent) !important;
+  color: #18181b !important;
+  font-weight: 700 !important;
+}
+
+/* Keep rating charts / heatmaps legible in dark mode */
+body.leetify-site-active #usersRatingGraphPlaceholder,
+body.leetify-site-active #userActivityGraph,
+body.leetify-site-active .user-rank-plot {
+  background: #ffffff !important;
+  border-radius: 8px !important;
+  padding: 8px !important;
+}
+
+body.leetify-site-active #footer {
+  max-width: 1320px !important;
+  margin: 0 auto !important;
+  padding: 18px 20px 30px !important;
+  border-top: 1px solid var(--lfs-border) !important;
+  color: var(--lfs-text-muted) !important;
+  background: transparent !important;
+}
+
+/* ---------------- Leetify Enhanced Page Widgets ---------------- */
+.lf-site-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  background: var(--lfs-bg-surface);
+  border: 1px solid var(--lfs-border);
+}
+
+.lf-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lf-filter-pill {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--lfs-border);
+  background: var(--lfs-bg-elevated);
+  color: var(--lfs-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.lf-filter-pill:hover {
+  color: var(--lfs-text-primary);
+  background: var(--lfs-bg-hover);
+}
+
+.lf-filter-pill.active {
+  background: var(--lfs-accent);
+  border-color: var(--lfs-accent);
+  color: #18181b;
+}
+
+.lf-diff-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lf-diff-badge.easy {
+  background: var(--lfs-green-bg);
+  color: var(--lfs-green);
+}
+
+.lf-diff-badge.medium {
+  background: var(--lfs-amber-bg);
+  color: var(--lfs-amber);
+}
+
+.lf-diff-badge.hard {
+  background: var(--lfs-red-bg);
+  color: var(--lfs-red);
+}
+
+.lf-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+.lf-status-badge.solved {
+  background: var(--lfs-green-bg);
+  color: var(--lfs-green);
+}
+
+.lf-status-badge.attempted {
+  background: var(--lfs-red-bg);
+  color: var(--lfs-red);
+}
+
+.lf-contest-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: var(--lfs-bg-surface);
+  border: 1px solid var(--lfs-border);
+}
+
+.lf-contest-banner h2 {
+  margin: 0 0 4px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--lfs-text-primary);
+}
+
+.lf-contest-banner p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--lfs-text-secondary);
+}
+
+.lf-contest-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.lf-contest-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: var(--lfs-bg-surface);
+  border: 1px solid var(--lfs-border);
+}
+
+.lf-contest-card-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--lfs-text-primary);
+}
+
+.lf-contest-card-meta {
+  font-size: 12px;
+  color: var(--lfs-text-secondary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.lf-contest-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lf-contest-action-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: var(--lfs-accent);
+  color: #18181b !important;
+  text-decoration: none !important;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lf-contest-action-btn.secondary {
+  background: var(--lfs-bg-elevated);
+  border: 1px solid var(--lfs-border);
+  color: var(--lfs-text-primary) !important;
+}
+
+.lf-verdict-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lf-verdict-pill.ok {
+  background: var(--lfs-green-bg);
+  color: var(--lfs-green);
+}
+
+.lf-verdict-pill.bad {
+  background: var(--lfs-red-bg);
+  color: var(--lfs-red);
+}
+
+.lf-verdict-pill.wait {
+  background: var(--lfs-amber-bg);
+  color: var(--lfs-accent);
+}
+
+/* Spoiler tag hiding on problemset */
+body.leetify-hide-tags .lf-tag-hidden {
+  display: none !important;
+}
+
+/* Hide raw upcoming contests table when rendered as LeetCode cards */
+body.leetify-site-active .lf-upcoming-raw-hidden {
+  display: none !important;
+}
+
+/* Cleanly hide injected site enhancers when toggled back to Classic CF */
+body:not(.leetify-site-active) #leetify-site-navbar,
+body:not(.leetify-site-active) #lf-problemset-toolbar,
+body:not(.leetify-site-active) #lf-upcoming-contests-grid,
+body:not(.leetify-site-active) #lf-contest-dashboard-banner {
+  display: none !important;
+}
+
+body:not(.leetify-site-active) .lf-diff-badge,
+body:not(.leetify-site-active) .lf-verdict-pill {
+  background: transparent !important;
+  color: inherit !important;
+  padding: 0 !important;
+  font-weight: inherit !important;
+}
+
+body:not(.leetify-site-active) .lf-status-badge {
+  display: none !important;
+}
