@@ -208,14 +208,16 @@ async function bootProblemWorkspace(urlInfo) {
     workspace.updateContestTimer(extractContestTimer(document));
   }, 1000);
 
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.settings?.newValue) {
-      const next = changes.settings.newValue;
-      settings = { ...settings, ...next };
-      root.setAttribute('data-theme', settings.theme === 'light' ? 'light' : 'dark');
-      applyMode(settings.enabled !== false);
-    }
-  });
+  if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes.settings?.newValue) {
+        const next = changes.settings.newValue;
+        settings = { ...settings, ...next };
+        root.setAttribute('data-theme', settings.theme === 'light' ? 'light' : 'dark');
+        applyMode(settings.enabled !== false);
+      }
+    });
+  }
 }
 
 async function bootSiteUi(pageInfo) {
@@ -304,16 +306,31 @@ async function bootSiteUi(pageInfo) {
     obs.observe(pageContent, { childList: true, subtree: true });
   }
 
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.settings?.newValue) {
-      const next = changes.settings.newValue;
-      settings = { ...settings, ...next };
-      applySiteMode(settings.enabled !== false);
-    }
-  });
+  if (typeof chrome !== 'undefined' && chrome.storage?.onChanged) {
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area === 'local' && changes.settings?.newValue) {
+        const next = changes.settings.newValue;
+        settings = { ...settings, ...next };
+        applySiteMode(settings.enabled !== false);
+      }
+    });
+  }
 }
 
 export async function bootLeetify() {
+  if (!document.querySelector('#body, #pageContent')) {
+    await new Promise((resolve) => {
+      let elapsed = 0;
+      const t = setInterval(() => {
+        elapsed += 100;
+        if (document.querySelector('#body, #pageContent') || elapsed >= 2500) {
+          clearInterval(t);
+          resolve();
+        }
+      }, 100);
+    });
+  }
+
   const pageInfo = classifyCodeforcesPage(window.location.href, document);
   if (pageInfo.type === 'skip') return;
 

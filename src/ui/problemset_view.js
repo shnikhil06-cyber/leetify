@@ -61,7 +61,9 @@ export function mountLeetCodeProblemsetView({
   if (!bodyEl || doc.getElementById('lf-problemset-app')) return null;
 
   // Hide original Codeforces layout containers cleanly (restored automatically on Classic CF toggle)
-  const cfInner = bodyEl.querySelector(':scope > div[style*="position: relative"]') || doc.getElementById('pageContent');
+  const cfInner = bodyEl.querySelector(':scope > div[style*="position: relative"]');
+  const cfSidebar = doc.getElementById('sidebar');
+  const cfPageContent = doc.getElementById('pageContent');
   const subMenu = doc.querySelector('#pageContent .second-level-menu');
   const subMenuHtml = subMenu ? subMenu.outerHTML : '';
   const sidebarExtras = extractSidebarExtras(doc);
@@ -105,9 +107,9 @@ export function mountLeetCodeProblemsetView({
   wrapper.id = 'lf-problemset-app';
   wrapper.className = 'lf-ps-app';
 
-  if (cfInner) {
-    cfInner.classList.add('lf-ps-original-hidden');
-  }
+  if (cfInner) cfInner.classList.add('lf-ps-original-hidden');
+  if (cfSidebar) cfSidebar.classList.add('lf-ps-original-hidden');
+  if (cfPageContent) cfPageContent.classList.add('lf-ps-original-hidden');
   bodyEl.prepend(wrapper);
 
   function renderSubMenu() {

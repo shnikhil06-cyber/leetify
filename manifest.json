@@ -58,7 +58,7 @@
         "src/content/site_styles.css"
       ],
       "js": [
-        "src/content/loader.js"
+        "src/content/bundle.js"
       ],
       "run_at": "document_idle"
     }
@@ -66,9 +66,6 @@
   "web_accessible_resources": [
     {
       "resources": [
-        "src/content/*.js",
-        "src/shared/*.js",
-        "src/ui/*.js",
         "icons/*.png"
       ],
       "matches": [

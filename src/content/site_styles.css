@@ -54,7 +54,8 @@ body.leetify-site-active[data-leetify-theme="light"] {
   --lfs-amber-bg: rgba(217, 119, 6, 0.12);
 }
 
-/* Hide Codeforces native header/menu when site UI is active */
+/* Hide Codeforces native header/menu and seasonal snow canvas when site UI is active */
+body.leetify-site-active > canvas,
 body.leetify-site-active #header,
 body.leetify-site-active .menu-box,
 body.leetify-site-active .roundbox .lt,
